@@ -1,4 +1,5 @@
 import { PluginType } from 'constants/pluginType';
+import { loadYouTube } from './loader';
 
 import browser from '../../scripts/browser';
 import { appRouter } from '../../components/router/appRouter';
@@ -144,7 +145,7 @@ function setCurrentSrc(instance, elem, options) {
         const params = new URLSearchParams(options.url.split('?')[1]);
         // 3. This function creates an <iframe> (and YouTube player)
         //    after the API code downloads.
-        window.onYouTubeIframeAPIReady = function () {
+        loadYouTube().then(() => {
             instance.currentYoutubePlayer = new YT.Player('player', {
                 height: instance.videoDialog.offsetHeight,
                 width: instance.videoDialog.offsetWidth,
@@ -183,16 +184,7 @@ function setCurrentSrc(instance, elem, options) {
             }
             window.removeEventListener('orientationChange', resizeListener);
             window.addEventListener('orientationChange', resizeListener);
-        };
-
-        if (!window.YT) {
-            const tag = document.createElement('script');
-            tag.src = 'https://www.youtube.com/iframe_api';
-            const firstScriptTag = document.getElementsByTagName('script')[0];
-            firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-        } else {
-            window.onYouTubeIframeAPIReady();
-        }
+        }).catch(reject);
     });
 }
 

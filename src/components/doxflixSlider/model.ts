@@ -1,0 +1,173 @@
+export interface SliderBadge {
+    Text: string
+    TextColor: string
+    Background: string
+    Border: string
+    Opacity: number
+    Shape: 'Bevel' | 'Square' | 'Rounded' | 'Pill'
+    Filled: boolean
+    Size: number
+    Thickness: number
+    Uppercase: boolean
+}
+
+export const defaultBadge: SliderBadge = {
+    Text: '',
+    TextColor: '#FFB000',
+    Background: '#000000',
+    Border: '#FFB000',
+    Opacity: 30,
+    Shape: 'Bevel',
+    Filled: false,
+    Size: 14,
+    Thickness: 1,
+    Uppercase: true
+};
+
+export interface SliderEntry {
+    ItemId: string
+    Enabled: boolean
+    Background: string
+    Thumbnail: string
+    Logo: string
+    Media: 'Image' | 'Upload' | 'Local' | 'YouTube'
+    Trailer: string
+    DescriptionMode: 'Auto' | 'Custom' | 'Hidden'
+    Description: string
+    ShowPlay: boolean
+    ShowInfo: boolean
+    PlayLabel: string
+    InfoLabel: string
+    Seconds: number
+    X: number
+    Y: number
+    Badges: SliderBadge[]
+}
+
+export const defaultEntry: SliderEntry = {
+    ItemId: '',
+    Enabled: true,
+    Background: '',
+    Thumbnail: '',
+    Logo: '',
+    Media: 'Image',
+    Trailer: '',
+    DescriptionMode: 'Auto',
+    Description: '',
+    ShowPlay: true,
+    ShowInfo: true,
+    PlayLabel: '',
+    InfoLabel: '',
+    Seconds: 0,
+    X: 50,
+    Y: 50,
+    Badges: []
+};
+
+export interface SliderStyle {
+    Profile: 'Doxflix' | 'Theme' | 'Custom'
+    Accent: string
+    TextColor: string
+    Shade: string
+    Darkness: number
+    Gradient: number
+    DesktopHeight: number
+    TabletHeight: number
+    MobileHeight: number
+    TvHeight: number
+    Margin: number
+    Width: number
+    LogoWidth: number
+    LogoHeight: number
+    Alignment: 'Left' | 'Center' | 'Right'
+    FontSize: number
+    Lines: number
+    ButtonShape: 'Bevel' | 'Square' | 'Rounded' | 'Pill'
+    ButtonSize: number
+    ButtonBorder: number
+    ButtonText: string
+    Icons: boolean
+    Thumbnails: number
+    ThumbWidth: number
+    Gap: number
+    Side: 'Right' | 'Left'
+    Highlight: string
+    Controls: boolean
+    Progress: boolean
+    Times: boolean
+    ControlColor: string
+    Transition: 'Fade' | 'Slide' | 'None'
+    TransitionMs: number
+}
+
+export const defaultStyle: SliderStyle = {
+    Profile: 'Doxflix',
+    Accent: '#FFB000',
+    TextColor: '#FFFFFF',
+    Shade: '#000000',
+    Darkness: 95,
+    Gradient: 62,
+    DesktopHeight: 37,
+    TabletHeight: 44,
+    MobileHeight: 54,
+    TvHeight: 42,
+    Margin: 5,
+    Width: 34,
+    LogoWidth: 360,
+    LogoHeight: 76,
+    Alignment: 'Left',
+    FontSize: 15,
+    Lines: 3,
+    ButtonShape: 'Bevel',
+    ButtonSize: 16,
+    ButtonBorder: 1,
+    ButtonText: '#090909',
+    Icons: true,
+    Thumbnails: 4,
+    ThumbWidth: 126,
+    Gap: 10,
+    Side: 'Right',
+    Highlight: '#FFB000',
+    Controls: true,
+    Progress: true,
+    Times: true,
+    ControlColor: '#FFFFFF',
+    Transition: 'Fade',
+    TransitionMs: 450
+};
+
+export interface SliderConfiguration {
+    Revision: number
+    Enabled: boolean
+    Desktop: boolean
+    Tablet: boolean
+    Mobile: boolean
+    Tv: boolean
+    Advance: 'Content' | 'Interval' | 'Manual'
+    Seconds: number
+    Autoplay: boolean
+    Muted: boolean
+    Loop: boolean
+    Random: boolean
+    PauseOnHover: boolean
+    Style: SliderStyle
+    Entries: SliderEntry[]
+}
+
+export const defaultConfiguration: SliderConfiguration = {
+    Revision: 0,
+    Enabled: false,
+    Desktop: true,
+    Tablet: true,
+    Mobile: true,
+    Tv: true,
+    Advance: 'Content',
+    Seconds: 8,
+    Autoplay: true,
+    Muted: true,
+    Loop: true,
+    Random: false,
+    PauseOnHover: true,
+    Style: defaultStyle,
+    Entries: []
+};

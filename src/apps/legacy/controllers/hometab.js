@@ -2,6 +2,8 @@ import * as userSettings from 'scripts/settings/userSettings';
 import focusManager from 'components/focusManager';
 import homeSections from 'components/homesections/homesections';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
+import { renderComponent } from 'utils/reactUtils';
+import HomeSlider from 'components/doxflixSlider/HomeSlider';
 
 import 'elements/emby-itemscontainer/emby-itemscontainer';
 
@@ -14,6 +16,12 @@ class HomeTab {
         view.querySelector('.sections').addEventListener('settingschange', onHomeScreenSettingsChanged.bind(this));
     }
     onResume(options) {
+        this.paused = false;
+        if (!this.slider && this.sectionsContainer) {
+            this.slider = document.createElement('div');
+            this.view.insertBefore(this.slider, this.sectionsContainer);
+            this.unmountSlider = renderComponent(HomeSlider, {}, this.slider);
+        }
         if (this.sectionsRendered) {
             const sectionsContainer = this.sectionsContainer;
 
@@ -39,6 +47,11 @@ class HomeTab {
             });
     }
     onPause() {
+        this.paused = true;
+        this.unmountSlider?.();
+        this.slider?.remove();
+        this.slider = null;
+        this.unmountSlider = null;
         const sectionsContainer = this.sectionsContainer;
 
         if (sectionsContainer) {
@@ -46,6 +59,7 @@ class HomeTab {
         }
     }
     destroy() {
+        this.onPause();
         this.view = null;
         this.params = null;
         this.apiClient = null;

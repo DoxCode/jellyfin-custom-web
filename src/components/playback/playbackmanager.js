@@ -2790,7 +2790,7 @@ export class PlaybackManager {
             options = options || {};
             const startPosition = options.startPositionTicks || 0;
             const mediaType = options.mediaType || item.MediaType;
-            const player = getPlayer(item, options);
+            const player = getPlayer(item, options, options.forceLocalPlayer);
             const apiClient = ServerConnections.getApiClient(item.ServerId);
 
             // Call this just to ensure the value is recorded, it is needed with getSavedMaxStreamingBitrate

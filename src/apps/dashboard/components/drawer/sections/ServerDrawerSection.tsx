@@ -18,10 +18,12 @@ import React, { type MouseEvent, useCallback, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import { doxflixText } from 'apps/dashboard/features/doxflix/strings';
+import { t as sliderText } from 'components/doxflixSlider/strings';
 import ListItemLink from 'components/ListItemLink';
 import globalize from 'lib/globalize';
 
 const DOXFLIX_SUBTITLES = '/dashboard/doxflix/subtitles';
+const DOXFLIX_SLIDER = '/dashboard/doxflix/slider';
 
 const LIBRARY_PATHS = [
     '/dashboard/libraries',
@@ -40,7 +42,7 @@ const PLAYBACK_PATHS = [
 const ServerDrawerSection = () => {
     const location = useLocation();
 
-    const [ isDoxflixOpen, setDoxflixOpen ] = useState(location.pathname === DOXFLIX_SUBTITLES);
+    const [ isDoxflixOpen, setDoxflixOpen ] = useState([ DOXFLIX_SUBTITLES, DOXFLIX_SLIDER ].includes(location.pathname));
     const [ isLibrarySectionOpen, setIsLibrarySectionOpen ] = useState(LIBRARY_PATHS.includes(location.pathname));
     const [ isPlaybackSectionOpen, setIsPlaybackSectionOpen ] = useState(PLAYBACK_PATHS.includes(location.pathname));
 
@@ -165,6 +167,9 @@ const ServerDrawerSection = () => {
                 <List component='div' disablePadding>
                     <ListItemLink to={DOXFLIX_SUBTITLES} sx={{ pl: 4 }}>
                         <ListItemText inset primary={doxflixText('DoxflixSubtitleExtraction')} />
+                    </ListItemLink>
+                    <ListItemLink to={DOXFLIX_SLIDER} sx={{ pl: 4 }}>
+                        <ListItemText inset primary={sliderText('Slider')} />
                     </ListItemLink>
                 </List>
             </Collapse>
