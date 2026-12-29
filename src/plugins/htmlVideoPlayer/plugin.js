@@ -610,7 +610,7 @@ export class HtmlVideoPlayer {
 
         this.#subtitleTrackIndexToSetOnPlaying = options.mediaSource.DefaultSubtitleStreamIndex == null ? -1 : options.mediaSource.DefaultSubtitleStreamIndex;
         if (this.#subtitleTrackIndexToSetOnPlaying != null && this.#subtitleTrackIndexToSetOnPlaying >= 0) {
-            const initialSubtitleStream = options.mediaSource.MediaStreams[this.#subtitleTrackIndexToSetOnPlaying];
+            const initialSubtitleStream = options.mediaSource.MediaStreams.find(stream => stream.Index === this.#subtitleTrackIndexToSetOnPlaying);
             if (!initialSubtitleStream || initialSubtitleStream.DeliveryMethod === 'Encode') {
                 this.#subtitleTrackIndexToSetOnPlaying = -1;
                 secondaryTrackValid = false;
@@ -630,7 +630,7 @@ export class HtmlVideoPlayer {
         if (secondaryTrackValid) {
             this.#secondarySubtitleTrackIndexToSetOnPlaying = options.mediaSource.DefaultSecondarySubtitleStreamIndex == null ? -1 : options.mediaSource.DefaultSecondarySubtitleStreamIndex;
             if (this.#secondarySubtitleTrackIndexToSetOnPlaying != null && this.#secondarySubtitleTrackIndexToSetOnPlaying >= 0) {
-                const initialSecondarySubtitleStream = options.mediaSource.MediaStreams[this.#secondarySubtitleTrackIndexToSetOnPlaying];
+                const initialSecondarySubtitleStream = options.mediaSource.MediaStreams.find(stream => stream.Index === this.#secondarySubtitleTrackIndexToSetOnPlaying);
                 if (!initialSecondarySubtitleStream || !playbackManager.trackHasSecondarySubtitleSupport(initialSecondarySubtitleStream, this)) {
                     this.#secondarySubtitleTrackIndexToSetOnPlaying = -1;
                 }

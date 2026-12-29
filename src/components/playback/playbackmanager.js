@@ -2525,7 +2525,7 @@ export class PlaybackManager {
 
             let bestStreamIndex = null;
             let bestStreamScore = 0;
-            const prevStream = prevSource.MediaStreams[prevIndex];
+            const prevStream = prevSource.MediaStreams.find(stream => stream.Index === prevIndex);
 
             if (!prevStream) {
                 console.debug(`AutoSet ${streamType} - No prevStream`);
@@ -2747,8 +2747,8 @@ export class PlaybackManager {
                         mediaSource.DefaultSecondarySubtitleStreamIndex = -1;
                     }
 
-                    const subtitleTrack1 = mediaSource.MediaStreams[mediaSource.DefaultSubtitleStreamIndex];
-                    const subtitleTrack2 = mediaSource.MediaStreams[mediaSource.DefaultSecondarySubtitleStreamIndex];
+                    const subtitleTrack1 = mediaSource.MediaStreams.find(stream => stream.Index === mediaSource.DefaultSubtitleStreamIndex);
+                    const subtitleTrack2 = mediaSource.MediaStreams.find(stream => stream.Index === mediaSource.DefaultSecondarySubtitleStreamIndex);
 
                     if (!self.trackHasSecondarySubtitleSupport(subtitleTrack1, player)
                         || !self.trackHasSecondarySubtitleSupport(subtitleTrack2, player)) {

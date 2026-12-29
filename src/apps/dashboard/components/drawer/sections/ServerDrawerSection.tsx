@@ -6,6 +6,7 @@ import Palette from '@mui/icons-material/Palette';
 import People from '@mui/icons-material/People';
 import PlayCircle from '@mui/icons-material/PlayCircle';
 import Settings from '@mui/icons-material/Settings';
+import Tune from '@mui/icons-material/Tune';
 import Collapse from '@mui/material/Collapse';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
@@ -16,8 +17,11 @@ import ListSubheader from '@mui/material/ListSubheader';
 import React, { type MouseEvent, useCallback, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
+import { doxflixText } from 'apps/dashboard/features/doxflix/strings';
 import ListItemLink from 'components/ListItemLink';
 import globalize from 'lib/globalize';
+
+const DOXFLIX_SUBTITLES = '/dashboard/doxflix/subtitles';
 
 const LIBRARY_PATHS = [
     '/dashboard/libraries',
@@ -36,8 +40,13 @@ const PLAYBACK_PATHS = [
 const ServerDrawerSection = () => {
     const location = useLocation();
 
+    const [ isDoxflixOpen, setDoxflixOpen ] = useState(location.pathname === DOXFLIX_SUBTITLES);
     const [ isLibrarySectionOpen, setIsLibrarySectionOpen ] = useState(LIBRARY_PATHS.includes(location.pathname));
     const [ isPlaybackSectionOpen, setIsPlaybackSectionOpen ] = useState(PLAYBACK_PATHS.includes(location.pathname));
+
+    const onDoxflixSectionClick = useCallback(() => {
+        setDoxflixOpen(open => !open);
+    }, []);
 
     const onLibrarySectionClick = useCallback((e: MouseEvent) => {
         e.preventDefault();
@@ -137,6 +146,25 @@ const ServerDrawerSection = () => {
                     </ListItemLink>
                     <ListItemLink to='/dashboard/playback/trickplay' sx={{ pl: 4 }}>
                         <ListItemText inset primary={globalize.translate('Trickplay')} />
+                    </ListItemLink>
+                </List>
+            </Collapse>
+            <ListItem disablePadding>
+                <ListItemButton
+                    aria-expanded={isDoxflixOpen}
+                    onClick={onDoxflixSectionClick}
+                >
+                    <ListItemIcon>
+                        <Tune />
+                    </ListItemIcon>
+                    <ListItemText primary={doxflixText('DoxflixSettings')} />
+                    {isDoxflixOpen ? <ExpandLess /> : <ExpandMore />}
+                </ListItemButton>
+            </ListItem>
+            <Collapse in={isDoxflixOpen} timeout='auto' unmountOnExit>
+                <List component='div' disablePadding>
+                    <ListItemLink to={DOXFLIX_SUBTITLES} sx={{ pl: 4 }}>
+                        <ListItemText inset primary={doxflixText('DoxflixSubtitleExtraction')} />
                     </ListItemLink>
                 </List>
             </Collapse>
