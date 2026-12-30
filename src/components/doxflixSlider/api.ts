@@ -4,7 +4,7 @@ import { getLibraryApi } from '@jellyfin/sdk/lib/utils/api/library-api';
 import { getShowApi } from '@jellyfin/sdk/lib/utils/api/show-api';
 import type { AxiosRequestConfig } from 'axios';
 
-import type { SliderConfiguration, SliderEntry } from './model';
+import { defaultConfiguration, defaultEntry, defaultStyle, type SliderConfiguration, type SliderEntry } from './model';
 
 // eslint-disable-next-line compat/compat -- The legacy entrypoint loads abortcontroller-polyfill.
 export const newController = () => new AbortController();
@@ -21,11 +21,21 @@ async function request<T>(api: Api, path: string, options: AxiosRequestConfig = 
     return response.data;
 }
 
+// Older servers and manifests can omit new fields and null end positions.
+function withDefaults(config: SliderConfiguration): SliderConfiguration {
+    return {
+        ...defaultConfiguration,
+        ...config,
+        Style: { ...defaultStyle, ...config.Style },
+        Entries: config.Entries.map(entry => ({ ...defaultEntry, ...entry }))
+    };
+}
+
 export const readSlider = (api: Api, admin: boolean, signal?: AbortSignal) =>
-    request<SliderConfiguration>(api, admin ? '/Configuration' : '', { signal });
+    request<SliderConfiguration>(api, admin ? '/Configuration' : '', { signal }).then(withDefaults);
 
 export const saveSlider = (api: Api, data: SliderConfiguration) =>
-    request<SliderConfiguration>(api, '/Configuration', { method: 'PUT', data });
+    request<SliderConfiguration>(api, '/Configuration', { method: 'PUT', data }).then(withDefaults);
 
 export const upload = (api: Api, data: File, signal: AbortSignal, progress: (value: number) => void) =>
     request<string>(api, '/Assets', {

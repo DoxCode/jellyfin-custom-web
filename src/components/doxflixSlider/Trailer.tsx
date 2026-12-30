@@ -6,8 +6,9 @@ import { useApi } from 'hooks/useApi';
 import { playbackManager } from 'components/playback/playbackmanager';
 import { loadYouTube, type YoutubePlayer } from 'plugins/youtubePlayer/loader';
 import { newController, assetUrl } from './api';
-import { youtubeId } from './logic';
+import { clipBounds, youtubeId } from './logic';
 import type { SliderEntry } from './model';
+import useVisibility from './useVisibility';
 
 interface Props {
     entry: SliderEntry
@@ -20,8 +21,9 @@ interface Props {
     video: React.RefObject<HTMLVideoElement>
 }
 
-function YouTube({ entry, paused, onError, onEnd, onBlocked }: Readonly<Props>) {
+function YouTube({ entry, paused, muted, onTime, onError, onEnd, onBlocked }: Readonly<Props>) {
     const host = useRef<HTMLDivElement>(null);
+    const visible = useVisibility(host);
     const [ player, setPlayer ] = useState<YoutubePlayer>();
     const events = useRef({ onError, onEnd, onBlocked });
     events.current = { onError, onEnd, onBlocked };
@@ -29,6 +31,23 @@ function YouTube({ entry, paused, onError, onEnd, onBlocked }: Readonly<Props>) 
     useEffect(() => {
         let active = true;
         let instance: YoutubePlayer;
+        let timer: number | undefined;
+        let corrected = false;
+        const update = () => {
+            if (!active) return;
+            const duration = instance.getDuration();
+            if (duration <= 0) return;
+            if (entry.StartSeconds >= duration && !corrected) {
+                corrected = true;
+                instance.seekTo(0, true);
+            }
+            const position = instance.getCurrentTime();
+            onTime(position, duration);
+            if (entry.EndSeconds !== null && position >= entry.EndSeconds) {
+                instance.pauseVideo();
+                events.current.onEnd();
+            }
+        };
         const fail = () => active && events.current.onError();
         loadYouTube().then(yt => {
             if (!active || !host.current) return;
@@ -36,11 +55,14 @@ function YouTube({ entry, paused, onError, onEnd, onBlocked }: Readonly<Props>) 
             host.current.appendChild(target);
             instance = new yt.Player(target, {
                 videoId: youtubeId(entry.Trailer),
-                playerVars: { playsinline: 1, controls: 1, origin: window.location.origin, rel: 0 },
+                playerVars: {
+                    playsinline: 1, controls: 1, origin: window.location.origin, rel: 0,
+                    start: entry.StartSeconds, ...(entry.EndSeconds === null ? {} : { end: entry.EndSeconds })
+                },
                 events: {
                     onReady: () => {
                         if (active) {
-                            instance.mute();
+                            timer = window.setInterval(update, 200);
                             setPlayer(instance);
                         }
                     },
@@ -54,14 +76,20 @@ function YouTube({ entry, paused, onError, onEnd, onBlocked }: Readonly<Props>) 
         }).catch(fail);
         return () => {
             active = false;
+            clearInterval(timer);
             instance?.destroy();
         };
-    }, [ entry.Trailer ]);
+    }, [ entry.Trailer, entry.StartSeconds, entry.EndSeconds, onTime ]);
 
     useEffect(() => {
-        if (paused) player?.pauseVideo();
+        if (muted) player?.mute();
+        else player?.unMute();
+    }, [ muted, player ]);
+
+    useEffect(() => {
+        if (paused || !visible) player?.pauseVideo();
         else player?.playVideo();
-    }, [ paused, player ]);
+    }, [ paused, player, visible ]);
 
     return <div ref={host} className='dfx-youtube' />;
 }
@@ -69,6 +97,7 @@ function YouTube({ entry, paused, onError, onEnd, onBlocked }: Readonly<Props>) 
 function NativeTrailer({ entry, video, paused, muted, onTime, onEnd, onError, onBlocked }: Readonly<Props>) {
     const { api, user, __legacyApiClient__: client } = useApi();
     const [ ready, setReady ] = useState(false);
+    const [ started, setStarted ] = useState(false);
     const error = useRef(onError);
     error.current = onError;
 
@@ -124,29 +153,51 @@ function NativeTrailer({ entry, video, paused, muted, onTime, onEnd, onError, on
 
     useEffect(() => {
         const element = video.current;
-        if (!element || !ready) return;
+        if (!element || !ready || !started) return;
         let active = true;
         if (paused) {
             element.pause();
         } else {
-            element.play()?.catch(() => {
-                if (active) onBlocked();
+            element.play()?.catch((reason: unknown) => {
+                if (!active) return;
+                if ((reason as Error).name === 'NotAllowedError') onBlocked();
+                else error.current();
             });
         }
         return () => {
             active = false;
         };
-    }, [ paused, ready, video, onBlocked ]);
+    }, [ paused, ready, started, video, onBlocked ]);
 
-    const timeUpdate = useCallback((e: React.SyntheticEvent<HTMLVideoElement>) => onTime(e.currentTarget.currentTime, e.currentTarget.duration || 0), [ onTime ]);
+    // Both direct and HLS URLs use the original timeline. Seek once after metadata,
+    // before play(), so the start is not applied twice or on every resume.
+    const prepare = useCallback((e: React.SyntheticEvent<HTMLVideoElement>) => {
+        const element = e.currentTarget;
+        if (started || !Number.isFinite(element.duration) || !element.duration) return;
+        const { start } = clipBounds(entry, element.duration);
+        if (start) element.currentTime = start;
+        onTime(start, element.duration);
+        setStarted(true);
+    }, [ entry, started, onTime ]);
+    const timeUpdate = useCallback((e: React.SyntheticEvent<HTMLVideoElement>) => {
+        const element = e.currentTarget;
+        if (!started) return;
+        onTime(element.currentTime, element.duration);
+        if (entry.EndSeconds !== null && element.currentTime >= entry.EndSeconds) {
+            element.pause();
+            onEnd();
+        }
+    }, [ started, entry.EndSeconds, onTime, onEnd ]);
     // eslint-disable-next-line jsx-a11y/media-has-caption -- Decorative preview. Library playback handles subtitle tracks.
     return <video
         aria-hidden='true'
-        className='dfx-media'
+        className={'dfx-media' + (started ? '' : ' dfx-loading')}
         ref={video}
         muted={muted}
         playsInline
         style={{ objectPosition: entry.X + '% ' + entry.Y + '%' }}
+        onLoadedMetadata={prepare}
+        onDurationChange={prepare}
         onTimeUpdate={timeUpdate}
         onEnded={onEnd}
         onError={onError}

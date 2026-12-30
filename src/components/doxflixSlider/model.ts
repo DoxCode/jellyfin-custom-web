@@ -32,6 +32,10 @@ export interface SliderEntry {
     Logo: string
     Media: 'Image' | 'Upload' | 'Local' | 'YouTube'
     Trailer: string
+    VideoLayout: 'Inherit' | 'Inset' | 'Full'
+    VideoAutoplay: 'Inherit' | 'On' | 'Off'
+    StartSeconds: number
+    EndSeconds: number | null
     DescriptionMode: 'Auto' | 'Custom' | 'Hidden'
     Description: string
     ShowPlay: boolean
@@ -52,6 +56,10 @@ export const defaultEntry: SliderEntry = {
     Logo: '',
     Media: 'Image',
     Trailer: '',
+    VideoLayout: 'Inherit',
+    VideoAutoplay: 'Inherit',
+    StartSeconds: 0,
+    EndSeconds: null,
     DescriptionMode: 'Auto',
     Description: '',
     ShowPlay: true,
@@ -65,6 +73,9 @@ export const defaultEntry: SliderEntry = {
 };
 
 export interface SliderStyle {
+    Layout: 'Panoramic' | 'Cinematic'
+    ShowThumbnails: boolean
+    ShowCarouselProgress: boolean
     Profile: 'Doxflix' | 'Theme' | 'Custom'
     Accent: string
     TextColor: string
@@ -101,6 +112,9 @@ export interface SliderStyle {
 }
 
 export const defaultStyle: SliderStyle = {
+    Layout: 'Panoramic',
+    ShowThumbnails: true,
+    ShowCarouselProgress: true,
     Profile: 'Doxflix',
     Accent: '#FFB000',
     TextColor: '#FFFFFF',
@@ -145,6 +159,7 @@ export interface SliderConfiguration {
     Tv: boolean
     Advance: 'Content' | 'Interval' | 'Manual'
     Seconds: number
+    VideoLayout: 'Auto' | 'Inset' | 'Full'
     Autoplay: boolean
     Muted: boolean
     Loop: boolean
@@ -163,6 +178,7 @@ export const defaultConfiguration: SliderConfiguration = {
     Tv: true,
     Advance: 'Content',
     Seconds: 8,
+    VideoLayout: 'Auto',
     Autoplay: true,
     Muted: true,
     Loop: true,

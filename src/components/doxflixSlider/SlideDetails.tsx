@@ -16,9 +16,10 @@ interface DetailsProps {
     style: SliderStyle
     preview: boolean
     stop: () => void
+    playTrailer?: () => void
 }
 
-export default function SlideDetails({ item, entry, style, preview, stop }: Readonly<DetailsProps>) {
+export default function SlideDetails({ item, entry, style, preview, stop, playTrailer }: Readonly<DetailsProps>) {
     const { api, user } = useApi();
     const [ failed, setFailed ] = useState<string>();
     const [ episode, setEpisode ] = useState<BaseItemDto>();
@@ -79,6 +80,10 @@ export default function SlideDetails({ item, entry, style, preview, stop }: Read
                     disabled={!target && !preview} title={!target && !preview ? t('NoEpisodes') : undefined}
                     onClick={play}>
                     {style.Icons && icon('play_arrow')}{entry.PlayLabel || t('Play')}
+                </button>}
+                {playTrailer && <button type='button' className={'dfx-action dfx-shape dfx-' + style.ButtonShape}
+                    style={{ borderWidth: style.ButtonBorder }} onClick={playTrailer}>
+                    {style.Icons && icon('play_arrow')}{t('PlayTrailer')}
                 </button>}
                 {entry.ShowInfo && <button type='button' className={'dfx-action dfx-shape dfx-' + style.ButtonShape}
                     style={{ borderWidth: style.ButtonBorder }} onClick={info}>

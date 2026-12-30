@@ -15,7 +15,7 @@ import { getImageApi } from '@jellyfin/sdk/lib/utils/api/image-api';
 import { useApi } from 'hooks/useApi';
 import { defaultBadge, type SliderBadge, type SliderEntry } from 'components/doxflixSlider/model';
 import { newController, picture } from 'components/doxflixSlider/api';
-import { youtubeId } from 'components/doxflixSlider/logic';
+import { validClip, youtubeId } from 'components/doxflixSlider/logic';
 import { t } from 'components/doxflixSlider/strings';
 import { Choice, Color, Fields, Range, Toggle, shapes } from './Fields';
 
@@ -109,7 +109,7 @@ export default function EntryEditor({ entry, item, update, file }: Readonly<Prop
         {error && <Alert severity='warning'>{t('Unavailable')}</Alert>}
         <Fields>
             <Choice label={t('Source')} value={entry.Media} options={[ 'Image', 'Local', 'YouTube', 'Upload' ]}
-                change={Media => update({ Media, Trailer: '' })} />
+                change={Media => update({ Media, Trailer: '', StartSeconds: 0, EndSeconds: null })} />
             <Toggle label={t('Enabled')} value={entry.Enabled} change={Enabled => update({ Enabled })} />
         </Fields>
         {entry.Media === 'Upload' && <Stack spacing={1}>
@@ -125,6 +125,24 @@ export default function EntryEditor({ entry, item, update, file }: Readonly<Prop
             <TextField size='small' label={t('Link')} value={entry.Trailer} onChange={e => update({ Trailer: e.target.value })}
                 error={!!entry.Trailer && !youtubeId(entry.Trailer)} helperText={entry.Trailer && !youtubeId(entry.Trailer) ? t('InvalidLink') : ''} />
             {remote.map(url => <Button key={url} onClick={() => update({ Trailer: url })}>{url}</Button>)}
+        </>}
+        {entry.Media !== 'Image' && <>
+            <Fields>
+                <Choice label={t('VideoLayout')} value={entry.VideoLayout} options={[ 'Inherit', 'Inset', 'Full' ]}
+                    change={VideoLayout => update({ VideoLayout })} />
+                <Choice label={t('VideoAutoplay')} value={entry.VideoAutoplay} options={[ 'Inherit', 'On', 'Off' ]}
+                    change={VideoAutoplay => update({ VideoAutoplay })} />
+            </Fields>
+            {entry.Media === 'YouTube' && <Typography variant='caption'>{t('YouTubeLayout')}</Typography>}
+            <Fields>
+                <TextField size='small' type='number' label={t('StartSeconds')} value={entry.StartSeconds}
+                    slotProps={{ htmlInput: { min: 0, step: 1 } }} error={!validClip(entry)}
+                    onChange={event => update({ StartSeconds: Number(event.target.value) })} />
+                <TextField size='small' type='number' label={t('EndSeconds')} value={entry.EndSeconds ?? ''}
+                    slotProps={{ htmlInput: { min: entry.StartSeconds + 1, step: 1 } }} error={!validClip(entry)}
+                    helperText={validClip(entry) ? t('ToEnd') : t('InvalidClip')}
+                    onChange={event => update({ EndSeconds: event.target.value === '' ? null : Number(event.target.value) })} />
+            </Fields>
         </>}
         {imageField('Background')}{imageField('Thumbnail')}{imageField('Logo')}
         <Typography variant='caption'>{t('ImageHelp')}</Typography>

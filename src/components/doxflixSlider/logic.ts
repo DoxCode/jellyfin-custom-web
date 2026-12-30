@@ -21,7 +21,31 @@ export function youtubeId(input: string) {
     }
 }
 
+export function videoLayout(config: SliderConfiguration, entry: SliderEntry) {
+    const layout = entry.VideoLayout === 'Inherit' ? config.VideoLayout : entry.VideoLayout;
+    if (layout !== 'Auto') return layout;
+    return entry.Media === 'YouTube' ? 'Inset' : 'Full';
+}
+
+export function autoplay(config: SliderConfiguration, entry: SliderEntry, reducedMotion: boolean) {
+    if (reducedMotion) return false;
+    if (entry.VideoAutoplay !== 'Inherit') return entry.VideoAutoplay === 'On';
+    return config.Autoplay && config.Advance !== 'Manual';
+}
+
+export function validClip({ StartSeconds: start, EndSeconds: end }: SliderEntry) {
+    return Number.isInteger(start) && start >= 0 && start <= 2147483647
+        && (end === null || (Number.isInteger(end) && end > start && end <= 2147483647));
+}
+
+export function clipBounds(entry: SliderEntry, duration: number) {
+    const start = entry.StartSeconds < duration ? entry.StartSeconds : 0;
+    const end = Math.min(entry.EndSeconds ?? duration, duration);
+    return { start, end };
+}
+
 export function validEntry(entry: SliderEntry) {
+    if (!validClip(entry)) return false;
     if (entry.Media === 'Image') return !entry.Trailer;
     if (entry.Media === 'YouTube') return !!youtubeId(entry.Trailer);
     if (entry.Media === 'Upload') return /^[a-f0-9]{32}\.mp4$/.test(entry.Trailer);

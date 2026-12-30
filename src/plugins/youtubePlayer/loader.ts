@@ -1,5 +1,8 @@
 export interface YoutubePlayer {
     playVideo(): void
+    getCurrentTime(): number
+    getDuration(): number
+    seekTo(seconds: number, allowSeekAhead: boolean): void
     pauseVideo(): void
     mute(): void
     unMute(): void
