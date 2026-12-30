@@ -96,7 +96,7 @@ function NativeTrailer({ entry, video, paused, muted, onTime, onEnd, onError, on
                 }
                 url = stream.url;
                 if (stream.mimeType === 'application/x-mpegURL' && !element.canPlayType(stream.mimeType)) {
-                    const { default: HlsPlayer } = await import('hls.js');
+                    const { default: HlsPlayer } = await import('hls.js/dist/hls.js');
                     if (signal.aborted) return;
                     hls = new HlsPlayer({ lowLatencyMode: false });
                     hls.on(HlsPlayer.Events.ERROR, (_, event) => {
