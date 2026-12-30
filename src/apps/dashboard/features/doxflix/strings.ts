@@ -4,6 +4,8 @@ import globalize from 'lib/globalize';
 const spanish = {
     DoxflixSettings: 'Configuración Doxflix',
     DoxflixSubtitleExtraction: 'Extracción de subtítulos',
+    DoxflixExtractOnImport: 'Extraer subtítulos al añadir contenido',
+    DoxflixExtractOnImportHelp: 'Al añadir una película o un episodio a la biblioteca, se extraerán en segundo plano los subtítulos de los idiomas permitidos. Si el filtro está desactivado, se extraerán todos los idiomas compatibles.',
     DoxflixLimitLanguages: 'Limitar los idiomas de subtítulos',
     DoxflixLimitHelp: 'Solo se mostrarán y extraerán los idiomas seleccionados para todos los usuarios. Se conservarán los archivos existentes. Desactiva el filtro para permitir todos los idiomas.',
     DoxflixLanguages: 'Idiomas permitidos',

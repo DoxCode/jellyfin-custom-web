@@ -427,6 +427,8 @@
     "DownloadAll": "Download All",
     "DoxflixSettings": "Doxflix Settings",
     "DoxflixSubtitleExtraction": "Subtitle extraction",
+    "DoxflixExtractOnImport": "Extract subtitles when adding content",
+    "DoxflixExtractOnImportHelp": "When a movie or episode is added to the library, subtitles in allowed languages are extracted in the background. If the filter is off, all supported languages are extracted.",
     "DoxflixLimitLanguages": "Limit subtitle languages",
     "DoxflixLimitHelp": "Only selected languages will appear in the player and be extracted for all users. Existing files are kept. Turn off the filter to allow all languages.",
     "DoxflixLanguages": "Allowed languages",

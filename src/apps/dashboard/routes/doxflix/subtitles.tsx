@@ -24,6 +24,7 @@ import globalize from 'lib/globalize';
 const KEY = 'doxflix';
 
 interface DoxflixOptions {
+    EnableSubtitleExtractionOnImport?: boolean
     EnableSubtitleLanguageFilter: boolean
     SubtitleExtractionLanguages: string[]
 }
@@ -69,6 +70,10 @@ export const Component = () => {
     ), [ config, languages ]);
     const invalid = config?.EnableSubtitleLanguageFilter && !selectedLanguages.length;
     const { reset, mutate } = save;
+    const toggleExtraction = useCallback((_: React.ChangeEvent<HTMLInputElement>, checked: boolean) => {
+        reset();
+        if (config) setDraft({ ...config, EnableSubtitleExtractionOnImport: checked });
+    }, [ config, reset ]);
     const toggleFilter = useCallback((_: React.ChangeEvent<HTMLInputElement>, checked: boolean) => {
         reset();
         if (config) setDraft({ ...config, EnableSubtitleLanguageFilter: checked });
@@ -100,6 +105,21 @@ export const Component = () => {
                         <Alert severity='error'>{doxflixText('DoxflixLoadError')}</Alert>
                     ) : (
                         <>
+                            {config.EnableSubtitleExtractionOnImport !== undefined && (
+                                <Box>
+                                    <FormControlLabel
+                                        control={<Switch
+                                            checked={config.EnableSubtitleExtractionOnImport}
+                                            disabled={save.isPending}
+                                            onChange={toggleExtraction}
+                                        />}
+                                        label={doxflixText('DoxflixExtractOnImport')}
+                                    />
+                                    <Typography variant='body2' color='text.secondary'>
+                                        {doxflixText('DoxflixExtractOnImportHelp')}
+                                    </Typography>
+                                </Box>
+                            )}
                             <Box>
                                 <FormControlLabel
                                     control={<Switch
