@@ -7,10 +7,9 @@ import type { SliderConfiguration } from './model';
 import type { SlideState } from './useSlides';
 
 export function youtubePlacement(width: number, height: number, sideBySide: boolean) {
-    // The scene already excludes margins and navigation. Reserve the details column
-    // (46% plus a 3% gap) or a compact row (60px plus a 4px gap).
+    // Inset mode reserves the details column or two compact rows on mobile.
     const playerWidth = sideBySide ? width * 0.51 : width;
-    const playerHeight = sideBySide ? height : height - 64;
+    const playerHeight = sideBySide ? height : height - 96;
     return playerWidth >= 200 && playerHeight >= 200 ? 'inline' : 'dialog';
 }
 
@@ -52,12 +51,11 @@ export default function useSliderLayout(config: SliderConfiguration, state: Slid
     const { railHeight, limit } = railSize(width, height, navigation && horizontal && thumbs, cinematic);
     const stage = height - railHeight;
     const count = thumbs ? Math.min(slides.length, style.Thumbnails, limit) : 0;
-    const inset = videoLayout(config, entry) === 'Inset' && !fullscreen;
-    const sideBySide = inset && !mobile;
-    const placement = youtubePlacement(size.sceneWidth, size.sceneHeight, sideBySide);
-    const needsDialog = youtube && !!width && placement === 'dialog';
+    const full = videoLayout(config, entry) === 'Full';
+    const placement = youtubePlacement(size.sceneWidth, size.sceneHeight, !mobile);
+    const needsDialog = youtube && !full && !!width && placement === 'dialog';
     const embed = youtube && playing && !!width && !needsDialog && !dialog;
-    const split = youtube ? embed : playing && inset;
+    const split = !full && !fullscreen && (youtube ? embed : playing);
     const classes = classNames('dfx-slider', 'dfx-' + device, 'dfx-' + style.Layout, 'dfx-side-' + style.Side, {
         'dfx-bottom': !!railHeight,
         'dfx-side': !railHeight,
@@ -66,9 +64,17 @@ export default function useSliderLayout(config: SliderConfiguration, state: Slid
         'dfx-short': stage < 240,
         'dfx-compact': stage < 175,
         'dfx-narrow': mobile,
-        'dfx-stacked': split && !sideBySide,
-        'dfx-inset': split && sideBySide,
+        'dfx-stacked': split && mobile,
+        'dfx-inset': split && !mobile,
         'dfx-expanded': fullscreen
     });
-    return { classes, cinematic, horizontal, count, railHeight, needsDialog, navigation, embed, mobile };
+    const youtubeBackground = youtube && full && !dialog;
+    const showControls = playing && (!youtube || youtubeBackground);
+    // Keep the baseline of the details identical when the next slide has video controls.
+    const reserveControls = !showControls && (!mobile || entry.Media === 'Image' || full) && slides.some(slide =>
+        slide.Media !== 'Image' && videoLayout(config, slide) === 'Full');
+    return {
+        classes, cinematic, horizontal, count, railHeight, needsDialog, navigation, embed, mobile,
+        youtubeBackground, showControls, reserveControls, width, height
+    };
 }

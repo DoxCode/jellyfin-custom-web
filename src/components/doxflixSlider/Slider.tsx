@@ -4,7 +4,7 @@ import screenfull from 'screenfull';
 
 import { useApi } from 'hooks/useApi';
 import { background, findTitle, picture, thumbnail, type Library } from './api';
-import { gradients, time, videoFrame, type Device } from './logic';
+import { gradients, time, videoFrame, youtubeSize, type Device } from './logic';
 import type { SliderConfiguration } from './model';
 import SlideDetails, { icon } from './SlideDetails';
 import Trailer from './Trailer';
@@ -129,7 +129,7 @@ export default function Slider({ config, library, device, preview = false, pinne
         entry, key, root, video, playing, waiting, muted, failed, youtube, setFullscreen,
         onBlocked, end, onTime, blur, enter, leave, focus, fail, dialog, start
     } = state;
-    const { needsDialog, embed } = layout;
+    const { needsDialog, embed, youtubeBackground, showControls, reserveControls } = layout;
     const item = findTitle(library, entry);
     const play = useCallback(() => start(needsDialog), [ start, needsDialog ]);
     useEffect(() => {
@@ -149,15 +149,22 @@ export default function Slider({ config, library, device, preview = false, pinne
     const shading = entry.Shading ?? style;
     const { main, bottom } = gradients(shading, layout.mobile);
     const frame = videoFrame(style, entry, device === 'Mobile');
+    const size = youtubeBackground && !state.fullscreen ? youtubeSize(layout.width, layout.height, frame) : undefined;
+    const [ x, y ] = frame.position.split(' ');
     const css = {
         ...sliderStyle(style, device, preview),
         '--dfx-bottom': layout.railHeight + 'px',
         '--dfx-fit': frame.fit === 'Contain' ? 'contain' : 'cover',
         '--dfx-zoom': frame.zoom,
-        '--dfx-position': frame.position
+        '--dfx-position': frame.position,
+        '--dfx-x': x,
+        '--dfx-y': y,
+        '--dfx-player-width': size?.width,
+        '--dfx-player-height': size?.height
     } as CSSProperties;
     const trailer = playing && (!youtube || dialog || embed) && <Trailer entry={entry} paused={waiting} muted={muted}
-        video={video} onError={fail} onEnd={end} onBlocked={onBlocked} onTime={onTime} />;
+        video={video} youtubePlayer={state.youtubePlayer} background={youtubeBackground}
+        onError={fail} onEnd={end} onBlocked={onBlocked} onTime={onTime} />;
     return (
         <section ref={root} aria-label={t('Slider')} className={layout.classes} style={css}
             onMouseEnter={enter} onMouseLeave={leave} onFocus={focus} onBlur={blur}>
@@ -170,7 +177,8 @@ export default function Slider({ config, library, device, preview = false, pinne
                     <SlideDetails item={item} entry={entry} preview={preview} style={style} stop={onBlocked}
                         playTrailer={state.canPlay && (!playing || needsDialog) ? play : undefined} />
                 </div>
-                {style.Controls && playing && !youtube && <VideoControls state={state} style={style} />}
+                {style.Controls && showControls && <VideoControls state={state} style={style} />}
+                {style.Controls && reserveControls && <div className='dfx-controlsSpace' aria-hidden='true' />}
             </div>
             <Rail state={state} library={library} layout={layout} />
             {state.timed && style.ShowCarouselProgress && <div key={key} className='dfx-progress' aria-hidden='true'>

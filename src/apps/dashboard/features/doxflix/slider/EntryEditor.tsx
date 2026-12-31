@@ -135,9 +135,9 @@ export default function EntryEditor({ entry, item, style, update, file }: Readon
                 <Choice label={t('VideoAutoplay')} value={entry.VideoAutoplay} options={[ 'Inherit', 'On', 'Off' ]}
                     change={VideoAutoplay => update({ VideoAutoplay })} />
             </Fields>
-            {entry.Media === 'YouTube' ? <Typography variant='caption'>{t('YouTubeLayout')}</Typography> :
-                <VideoFields style={style} entry={entry} change={VideoFrame => update({ VideoFrame })}
-                    inherit={() => update({ VideoFrame: null })} changeMobile={MobileVideoFrame => update({ MobileVideoFrame })} />}
+            {entry.Media === 'YouTube' && <Alert severity='info'>{t('YouTubeLayout')}</Alert>}
+            <VideoFields style={style} entry={entry} change={VideoFrame => update({ VideoFrame })}
+                inherit={() => update({ VideoFrame: null })} changeMobile={MobileVideoFrame => update({ MobileVideoFrame })} />
             <Fields>
                 <TextField size='small' type='number' label={t('StartSeconds')} value={entry.StartSeconds}
                     slotProps={{ htmlInput: { min: 0, step: 1 } }} error={!validClip(entry)}

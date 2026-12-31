@@ -37,6 +37,14 @@ export function videoFrame(style: SliderStyle, entry: SliderEntry, mobile: boole
     };
 }
 
+// Iframes do not implement object-fit. Size a 16:9 player to cover the same
+// rectangle as a native video, then anchor the surplus at the chosen focus.
+export function youtubeSize(width: number, height: number, frame: ReturnType<typeof videoFrame>) {
+    if (frame.fit === 'Contain') return { width: '100%', height: '100%' };
+    const playerWidth = Math.max(width, height * 16 / 9) * frame.zoom;
+    return { width: Math.ceil(playerWidth) + 'px', height: Math.ceil(playerWidth * 9 / 16) + 'px' };
+}
+
 export function gradients(shading: Shading, mobile: boolean) {
     const { GradientSide, Gradient, Solid, BottomExtent } = shading;
     const automatic = mobile ? 'Bottom' : 'Left';

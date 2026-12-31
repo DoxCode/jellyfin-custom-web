@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { autoplay, clipBounds, gradients, interval, ordered, time, validClip, validEntry, videoFrame, videoLayout, youtubeId } from './logic';
+import { autoplay, clipBounds, gradients, interval, ordered, time, validClip, validEntry, videoFrame, videoLayout, youtubeId, youtubeSize } from './logic';
 import { defaultConfiguration, defaultEntry, defaultStyle } from './model';
 
 describe('Doxflix slider', () => {
@@ -48,6 +48,13 @@ describe('Doxflix slider', () => {
         const entry = { ...custom, MobileVideoFrame: { ...mobile, Fit: 'Contain' as const } };
         expect(videoFrame(style, entry, true)).toEqual({ fit: 'Contain', zoom: 1, position: '24% 66%' });
         expect(videoFrame(style, entry, false).zoom).toBe(2.5);
+    });
+
+    it('covers both wide and tall sliders without stretching the embedded video', () => {
+        const frame = videoFrame(defaultStyle, defaultEntry, false);
+        expect(youtubeSize(1600, 330, frame)).toEqual({ width: '1600px', height: '900px' });
+        expect(youtubeSize(390, 450, frame)).toEqual({ width: '800px', height: '450px' });
+        expect(youtubeSize(1600, 330, { ...frame, fit: 'Contain' })).toEqual({ width: '100%', height: '100%' });
     });
 
     it('keeps the bottom shadow independent of the main gradient', () => {

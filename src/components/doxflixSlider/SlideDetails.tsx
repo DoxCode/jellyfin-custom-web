@@ -71,7 +71,7 @@ export default function SlideDetails({ item, entry, style, preview, stop, playTr
                 <div className='dfx-title'>{item.Name}</div>}
             {entry.DescriptionMode !== 'Hidden' && description && (
                 <div className='dfx-description' style={{
-                    fontSize: style.FontSize, WebkitLineClamp: style.Lines,
+                    fontSize: `var(--dfx-description-size, ${style.FontSize}px)`, WebkitLineClamp: style.Lines,
                     maxHeight: `min(var(--dfx-description-limit, 100vh), ${style.Lines * 1.35}em)`
                 }}>
                     {description}

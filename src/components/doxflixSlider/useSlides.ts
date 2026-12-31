@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import type { YoutubePlayer } from 'plugins/youtubePlayer/loader';
 import { autoplay, clipBounds, interval, validEntry } from './logic';
 import type { SliderConfiguration } from './model';
 import useVisibility from './useVisibility';
@@ -24,6 +25,7 @@ export default function useSlides(config: SliderConfiguration, selection: number
     const [ fullscreen, setFullscreen ] = useState(false);
     const root = useRef<HTMLElement>(null);
     const video = useRef<HTMLVideoElement>(null);
+    const youtubePlayer = useRef<YoutubePlayer | null>(null);
     const visible = useVisibility(root);
     const slides = config.Entries;
     const active = index < slides.length ? index : 0;
@@ -112,13 +114,15 @@ export default function useSlides(config: SliderConfiguration, selection: number
         setStopped(value => !value);
     };
     const seek = (event: React.ChangeEvent<HTMLInputElement>) => {
-        if (video.current) video.current.currentTime = Number(event.target.value);
+        const value = Number(event.target.value);
+        if (video.current) video.current.currentTime = value;
+        else youtubePlayer.current?.seekTo(value, true);
     };
     const manual = (by: number) => select((active + by + slides.length) % slides.length);
     const blur = (e: React.FocusEvent<HTMLElement>) => setFocus(e.currentTarget.contains(e.relatedTarget));
     const pick = (event: React.MouseEvent<HTMLButtonElement>) => select(Number(event.currentTarget.dataset.slide));
     return {
-        active, entry, slides, key, root, video, playing, muted, failed, youtube, canPlay, start, dialog,
+        active, entry, slides, key, root, video, playing, muted, failed, youtube, youtubePlayer, canPlay, start, dialog,
         onBlocked, end, onTime, seek, paused, position, duration, pick, blur, fail, from, to, timed, stopped,
         fullscreen, setFullscreen, waiting: waiting || paused,
         progress: Math.max(0, Math.min(1, (stopped ? frozenProgress : progress) || 0)),

@@ -132,6 +132,11 @@
         pointer-events: none;
     }
 
+    // Flex order changes paint order in inset mode. Keep the background behind
+    // the details even when the details column comes first.
+    .dfx-media { z-index: 0; }
+    .dfx-shade { z-index: 1; }
+
     .dfx-native {
         overflow: hidden;
         background: black;
@@ -149,6 +154,7 @@
 
     .dfx-copy {
         position: relative;
+        z-index: 2;
         display: flex;
         flex-direction: column;
         align-items: flex-start;
@@ -233,7 +239,7 @@
     .dfx-copy[style*="right"] .dfx-logo { object-position: right; }
 
     .dfx-description {
-        min-height: 0;
+        min-height: 1.35em;
         flex-shrink: 5;
         display: -webkit-box;
         -webkit-box-orient: vertical;
@@ -281,6 +287,14 @@
     .dfx-action:focus::after { display: none; }
 
     .dfx-loading { opacity: 0; }
+
+    .dfx-controls,
+    .dfx-progress,
+    .dfx-notice,
+    .dfx-rail { z-index: 3; }
+
+    .dfx-controlsSpace,
+    .dfx-controls { min-height: 32px; }
 
     .dfx-controls {
         position: relative;
@@ -534,9 +548,27 @@
 
     .dfx-youtube {
         position: relative;
-        z-index: 1;
+        z-index: 2;
         min-width: 200px;
         min-height: 200px;
+    }
+
+    .dfx-youtube.dfx-media {
+        position: absolute;
+        z-index: 0;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        background: black;
+
+        iframe {
+            inset: var(--dfx-y) auto auto var(--dfx-x);
+            width: var(--dfx-player-width, 100%);
+            height: var(--dfx-player-height, 100%);
+            max-width: none;
+            max-height: none;
+            transform: translate(calc(0% - var(--dfx-x)), calc(0% - var(--dfx-y)));
+        }
     }
 
     &.dfx-inset,
@@ -545,7 +577,7 @@
         .dfx-scene > .dfx-native {
             position: relative;
             inset: auto;
-            z-index: 1;
+            z-index: 2;
             clip-path: none;
             width: 100%;
             height: 100%;
@@ -559,11 +591,12 @@
             min-width: 200px;
             min-height: 200px;
         }
-
-        .dfx-copy { max-width: 46%; }
     }
 
-    &.dfx-inset .dfx-copy { order: -1; }
+    &.dfx-inset .dfx-copy {
+        order: -1;
+        max-width: max(46%, calc(97% - 200px));
+    }
 
     &.dfx-stacked {
         .dfx-scene {
@@ -614,7 +647,11 @@
             gap: 2px;
         }
 
-        .dfx-description,
+        .dfx-description {
+            --dfx-description-limit: 1.35em;
+            --dfx-description-size: 12px;
+        }
+
         .dfx-badges { display: none; }
 
         .dfx-title {
@@ -636,12 +673,6 @@
     }
 
     .dfx-three .dfx-action:not(:last-child) { max-width: calc(50% - 6px); }
-
-    &.dfx-stacked.dfx-narrow {
-        .dfx-description,
-        .dfx-badges { display: none; }
-        .dfx-action .material-icons { display: none; }
-    }
 
     &.dfx-inset,
     &.dfx-stacked,
@@ -669,13 +700,28 @@
         &::before,
         .dfx-scene > img.dfx-media { display: none; }
 
-        .dfx-scene > .dfx-native {
+        .dfx-scene > .dfx-media {
             inset: 0;
             width: 100%;
             height: 100%;
             clip-path: none;
         }
         .dfx-controls { margin: 0 3% 12px; }
+    }
+
+    &.dfx-stacked.dfx-narrow {
+        .dfx-copy { flex-wrap: wrap; }
+
+        .dfx-description {
+            --dfx-description-limit: 2.7em;
+            --dfx-description-size: 12px;
+            order: 1;
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+
+        .dfx-badges { display: none; }
+        .dfx-action .material-icons { display: none; }
     }
 
     button:not(:disabled):hover { filter: brightness(1.25); }

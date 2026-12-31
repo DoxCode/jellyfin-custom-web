@@ -19,9 +19,11 @@ interface Props {
     onBlocked: () => void
     onTime: (value: number, duration: number) => void
     video: React.RefObject<HTMLVideoElement>
+    youtubePlayer: React.MutableRefObject<YoutubePlayer | null>
+    background: boolean
 }
 
-function YouTube({ entry, paused, muted, onTime, onError, onEnd, onBlocked }: Readonly<Props>) {
+function YouTube({ entry, paused, muted, onTime, onError, onEnd, onBlocked, youtubePlayer, background }: Readonly<Props>) {
     const host = useRef<HTMLDivElement>(null);
     const visible = useVisibility(host);
     const [ player, setPlayer ] = useState<YoutubePlayer>();
@@ -56,13 +58,14 @@ function YouTube({ entry, paused, muted, onTime, onError, onEnd, onBlocked }: Re
             instance = new yt.Player(target, {
                 videoId: youtubeId(entry.Trailer),
                 playerVars: {
-                    playsinline: 1, controls: 1, origin: window.location.origin, rel: 0,
+                    playsinline: 1, controls: background ? 0 : 1, origin: window.location.origin, rel: 0,
                     start: entry.StartSeconds, ...(entry.EndSeconds === null ? {} : { end: entry.EndSeconds })
                 },
                 events: {
                     onReady: () => {
                         if (active) {
                             timer = window.setInterval(update, 200);
+                            youtubePlayer.current = instance;
                             setPlayer(instance);
                         }
                     },
@@ -77,9 +80,10 @@ function YouTube({ entry, paused, muted, onTime, onError, onEnd, onBlocked }: Re
         return () => {
             active = false;
             clearInterval(timer);
+            youtubePlayer.current = null;
             instance?.destroy();
         };
-    }, [ entry.Trailer, entry.StartSeconds, entry.EndSeconds, onTime ]);
+    }, [ entry.Trailer, entry.StartSeconds, entry.EndSeconds, onTime, youtubePlayer, background ]);
 
     useEffect(() => {
         if (muted) player?.mute();
@@ -91,7 +95,7 @@ function YouTube({ entry, paused, muted, onTime, onError, onEnd, onBlocked }: Re
         else player?.playVideo();
     }, [ paused, player, visible ]);
 
-    return <div ref={host} className='dfx-youtube' />;
+    return <div ref={host} className={background ? 'dfx-youtube dfx-media' : 'dfx-youtube'} />;
 }
 
 function NativeTrailer({ entry, video, paused, muted, onTime, onEnd, onError, onBlocked }: Readonly<Props>) {
@@ -205,5 +209,5 @@ function NativeTrailer({ entry, video, paused, muted, onTime, onEnd, onError, on
 }
 
 export default function Trailer(props: Props) {
-    return props.entry.Media === 'YouTube' ? <YouTube {...props} /> : <NativeTrailer {...props} />;
+    return props.entry.Media === 'YouTube' ? <YouTube key={String(props.background)} {...props} /> : <NativeTrailer {...props} />;
 }

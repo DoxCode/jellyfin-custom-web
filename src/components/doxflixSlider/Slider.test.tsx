@@ -41,6 +41,7 @@ it('keeps the fixed height and separates carousel timing from video controls', (
     expect(host.querySelector('.dfx-thumb')).toBeNull();
     expect(host.querySelector('.dfx-progress')).toBeTruthy();
     expect(host.querySelector('.dfx-controls')).toBeNull();
+    expect(host.querySelector('.dfx-controlsSpace')).toBeTruthy();
     act(() => host.querySelector<HTMLButtonElement>('[aria-label="PauseCarousel"]')?.click());
     act(() => {
         vi.advanceTimersByTime(2500);
@@ -69,7 +70,7 @@ it('offers manual trailer playback independently of title playback', () => {
 it('waits for a click in a short YouTube slide and keeps both actions and navigation', () => {
     const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400);
     const height = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(240);
-    const youtube = { ...trailer, Media: 'YouTube' as const, Trailer: 'abc_DEF-123', VideoLayout: 'Full' as const };
+    const youtube = { ...trailer, Media: 'YouTube' as const, Trailer: 'abc_DEF-123', VideoLayout: 'Inset' as const };
     try {
         act(() => root.render(<Slider config={{ ...config, Entries: [ youtube, image ] }} device='Mobile' library={library} />));
         const actions = () => Array.from(host.querySelectorAll('.dfx-label')).map(node => node.textContent);
@@ -104,10 +105,46 @@ it('preserves explicit title actions during autoplay', () => {
     }
 });
 
-it('reserves the details and buttons before embedding YouTube', () => {
-    expect(youtubePlacement(200, 264, false)).toBe('inline');
+it('uses the entire slider behind the details for full YouTube playback', () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1280);
+    const height = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(240);
+    const entry = {
+        ...trailer, Media: 'YouTube' as const, Trailer: 'abc_DEF-123', DescriptionMode: 'Custom' as const,
+        Description: 'Keep this description', X: 30, Y: 80
+    };
+    try {
+        const full = { ...config, Entries: [ entry, image ], VideoLayout: 'Full' as const };
+        act(() => root.render(<Slider config={full} device='Desktop' library={library} />));
+        const slider = host.querySelector('section');
+        const video = host.querySelector('video');
+        expect(video).toBeTruthy();
+        expect(slider?.classList.contains('dfx-stacked')).toBe(false);
+        expect(slider?.classList.contains('dfx-inset')).toBe(false);
+        expect(host.querySelector('.dfx-description')?.textContent).toBe(entry.Description);
+        expect(host.querySelectorAll('.dfx-action')).toHaveLength(2);
+        expect(host.querySelector('.dfx-controls')).toBeTruthy();
+        expect(slider?.style.getPropertyValue('--dfx-player-height')).toBe('720px');
+        const Style = { ...defaultStyle, VideoFrame: { ...defaultStyle.VideoFrame, Zoom: 150 } };
+        act(() => root.render(<Slider config={{ ...full, Style }} device='Desktop' library={library} />));
+        expect(host.querySelector('video')).toBe(video);
+        expect(slider?.style.getPropertyValue('--dfx-player-height')).toBe('1080px');
+        expect(slider?.style.getPropertyValue('--dfx-x')).toBe('30%');
+        expect(slider?.style.getPropertyValue('--dfx-y')).toBe('80%');
+        const inset = { ...entry, VideoLayout: 'Inset' as const };
+        act(() => root.render(<Slider config={{ ...full, Entries: [ inset, entry ] }} device='Desktop' library={library} />));
+        expect(slider?.classList.contains('dfx-inset')).toBe(true);
+        expect(host.querySelector('.dfx-controlsSpace')).toBeTruthy();
+        expect(host.querySelector('.dfx-description')?.textContent).toBe(entry.Description);
+    } finally {
+        width.mockRestore();
+        height.mockRestore();
+    }
+});
+
+it('reserves the details and buttons before embedding YouTube in a box', () => {
+    expect(youtubePlacement(200, 296, false)).toBe('inline');
     expect(youtubePlacement(400, 200, true)).toBe('inline');
-    expect(youtubePlacement(400, 263, false)).toBe('dialog');
+    expect(youtubePlacement(400, 295, false)).toBe('dialog');
     expect(youtubePlacement(400, 190, true)).toBe('dialog');
     expect(youtubePlacement(390, 350, true)).toBe('dialog');
 });
