@@ -188,20 +188,20 @@ function NativeTrailer({ entry, video, paused, muted, onTime, onEnd, onError, on
             onEnd();
         }
     }, [ started, entry.EndSeconds, onTime, onEnd ]);
-    // eslint-disable-next-line jsx-a11y/media-has-caption -- Decorative preview. Library playback handles subtitle tracks.
-    return <video
-        aria-hidden='true'
-        className={'dfx-media' + (started ? '' : ' dfx-loading')}
-        ref={video}
-        muted={muted}
-        playsInline
-        style={{ objectPosition: entry.X + '% ' + entry.Y + '%' }}
-        onLoadedMetadata={prepare}
-        onDurationChange={prepare}
-        onTimeUpdate={timeUpdate}
-        onEnded={onEnd}
-        onError={onError}
-    />;
+    return <div className={'dfx-media dfx-native' + (started ? '' : ' dfx-loading')}>
+        {/* eslint-disable-next-line jsx-a11y/media-has-caption -- Decorative preview. Library playback handles subtitle tracks. */}
+        <video
+            aria-hidden='true'
+            ref={video}
+            muted={muted}
+            playsInline
+            onLoadedMetadata={prepare}
+            onDurationChange={prepare}
+            onTimeUpdate={timeUpdate}
+            onEnded={onEnd}
+            onError={onError}
+        />
+    </div>;
 }
 
 export default function Trailer(props: Props) {

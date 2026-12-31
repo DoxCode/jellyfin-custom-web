@@ -13,7 +13,8 @@ import { getLibraryApi } from '@jellyfin/sdk/lib/utils/api/library-api';
 import { getImageApi } from '@jellyfin/sdk/lib/utils/api/image-api';
 
 import { useApi } from 'hooks/useApi';
-import { defaultBadge, type SliderBadge, type SliderEntry } from 'components/doxflixSlider/model';
+import { defaultBadge, type SliderBadge, type SliderEntry, type SliderStyle } from 'components/doxflixSlider/model';
+import { copyShading, ShadingFields, VideoFields } from './BackgroundFields';
 import { newController, picture } from 'components/doxflixSlider/api';
 import { validClip, youtubeId } from 'components/doxflixSlider/logic';
 import { t } from 'components/doxflixSlider/strings';
@@ -48,12 +49,13 @@ function BadgeEditor({ badge, change, remove }: Readonly<{
 
 interface Props {
     entry: SliderEntry
+    style: SliderStyle
     item: BaseItemDto
     update: (patch: Partial<SliderEntry>) => void
     file: UploadFile
 }
 
-export default function EntryEditor({ entry, item, update, file }: Readonly<Props>) {
+export default function EntryEditor({ entry, item, style, update, file }: Readonly<Props>) {
     const { api, user } = useApi();
     const [ images, setImages ] = useState<string[]>([]);
     const [ trailers, setTrailers ] = useState<BaseItemDto[]>([]);
@@ -133,7 +135,9 @@ export default function EntryEditor({ entry, item, update, file }: Readonly<Prop
                 <Choice label={t('VideoAutoplay')} value={entry.VideoAutoplay} options={[ 'Inherit', 'On', 'Off' ]}
                     change={VideoAutoplay => update({ VideoAutoplay })} />
             </Fields>
-            {entry.Media === 'YouTube' && <Typography variant='caption'>{t('YouTubeLayout')}</Typography>}
+            {entry.Media === 'YouTube' ? <Typography variant='caption'>{t('YouTubeLayout')}</Typography> :
+                <VideoFields style={style} entry={entry} change={VideoFrame => update({ VideoFrame })}
+                    inherit={() => update({ VideoFrame: null })} changeMobile={MobileVideoFrame => update({ MobileVideoFrame })} />}
             <Fields>
                 <TextField size='small' type='number' label={t('StartSeconds')} value={entry.StartSeconds}
                     slotProps={{ htmlInput: { min: 0, step: 1 } }} error={!validClip(entry)}
@@ -144,6 +148,7 @@ export default function EntryEditor({ entry, item, update, file }: Readonly<Prop
                     onChange={event => update({ EndSeconds: event.target.value === '' ? null : Number(event.target.value) })} />
             </Fields>
         </>}
+        <Typography variant='h6'>{t('Background')}</Typography>
         {imageField('Background')}{imageField('Thumbnail')}{imageField('Logo')}
         <Typography variant='caption'>{t('ImageHelp')}</Typography>
         <Fields>
@@ -151,6 +156,9 @@ export default function EntryEditor({ entry, item, update, file }: Readonly<Prop
             <Range label={t('Y')} value={entry.Y} min={0} max={100} change={Y => update({ Y })} />
             <Range label={t('Duration')} value={entry.Seconds} min={0} max={600} change={Seconds => update({ Seconds })} />
         </Fields>
+        <Divider />
+        <Toggle label={t('CustomShading')} value={!!entry.Shading} change={enabled => update({ Shading: enabled ? copyShading(style) : null })} />
+        {entry.Shading && <ShadingFields value={entry.Shading} change={patch => update({ Shading: { ...entry.Shading!, ...patch } })} />}
         <Divider />
         <Choice label={t('Description')} value={entry.DescriptionMode} options={[ 'Auto', 'Custom', 'Hidden' ]} change={DescriptionMode => update({ DescriptionMode })} />
         {entry.DescriptionMode === 'Custom' && <TextField label={t('Description')} multiline minRows={2} value={entry.Description}

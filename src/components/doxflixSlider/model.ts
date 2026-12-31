@@ -24,7 +24,29 @@ export const defaultBadge: SliderBadge = {
     Uppercase: true
 };
 
+export interface VideoFrame {
+    Fit: 'Cover' | 'Contain'
+    Zoom: number
+    X?: number | null
+    Y?: number | null
+}
+
+export interface Shading {
+    Shade: string
+    Darkness: number
+    Gradient: number
+    ShowGradient: boolean
+    GradientSide: 'Auto' | 'Left' | 'Right' | 'Bottom'
+    Solid: number
+    BottomShadow: boolean
+    BottomDarkness: number
+    BottomExtent: number
+}
+
 export interface SliderEntry {
+    VideoFrame?: VideoFrame | null
+    MobileVideoFrame?: VideoFrame | null
+    Shading?: Shading | null
     ItemId: string
     Enabled: boolean
     Background: string
@@ -72,16 +94,15 @@ export const defaultEntry: SliderEntry = {
     Badges: []
 };
 
-export interface SliderStyle {
+export interface SliderStyle extends Shading {
+    VideoFrame: VideoFrame
+    MobileVideoFrame?: VideoFrame | null
     Layout: 'Panoramic' | 'Cinematic'
     ShowThumbnails: boolean
     ShowCarouselProgress: boolean
     Profile: 'Doxflix' | 'Theme' | 'Custom'
     Accent: string
     TextColor: string
-    Shade: string
-    Darkness: number
-    Gradient: number
     DesktopHeight: number
     TabletHeight: number
     MobileHeight: number
@@ -121,6 +142,14 @@ export const defaultStyle: SliderStyle = {
     Shade: '#000000',
     Darkness: 95,
     Gradient: 62,
+    ShowGradient: true,
+    GradientSide: 'Auto',
+    Solid: 20,
+    BottomShadow: true,
+    BottomDarkness: 76,
+    BottomExtent: 32,
+    VideoFrame: { Fit: 'Cover', Zoom: 100 },
+    MobileVideoFrame: null,
     DesktopHeight: 37,
     TabletHeight: 44,
     MobileHeight: 54,

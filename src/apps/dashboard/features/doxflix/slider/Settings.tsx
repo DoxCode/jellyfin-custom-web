@@ -9,6 +9,7 @@ import Typography from '@mui/material/Typography';
 import { defaultStyle, type SliderConfiguration, type SliderStyle } from 'components/doxflixSlider/model';
 import { t, type TextKey } from 'components/doxflixSlider/strings';
 import { Choice, Color, Fields, Range, Toggle, shapes } from './Fields';
+import { ShadingFields, VideoFields } from './BackgroundFields';
 
 export interface SettingsProps {
     config: SliderConfiguration
@@ -40,7 +41,7 @@ export function Behavior({ config, update }: Readonly<SettingsProps>) {
 
 export function Appearance({ config: { Style: style }, update }: Readonly<SettingsProps>) {
     const set = (patch: Partial<SliderStyle>) => update({ Style: { ...style, ...patch } });
-    const color = (key: 'Accent' | 'TextColor' | 'Shade' | 'Highlight' | 'ButtonText' | 'ControlColor') =>
+    const color = (key: 'Accent' | 'TextColor' | 'Highlight' | 'ButtonText' | 'ControlColor') =>
         <Color label={t(key)} value={style[key]} change={value => set({ [key]: value, Profile: 'Custom' })} />;
     const range = (key: keyof SliderStyle, min: number, max: number, label?: string) =>
         <Range key={key} label={label || t(key as TextKey)} value={Number(style[key])} min={min} max={max} change={value => set({ [key]: value })} />;
@@ -68,8 +69,10 @@ export function Appearance({ config: { Style: style }, update }: Readonly<Settin
                     ShowThumbnails: style.ShowThumbnails, ShowCarouselProgress: style.ShowCarouselProgress } : { Profile })} />
             <Button onClick={() => set(defaultStyle)}>{t('Reset')}</Button>
         </Fields>
-        <Fields>{color('Accent')}{color('TextColor')}{color('Shade')}{color('ControlColor')}</Fields>
-        <Fields>{range('Darkness', 0, 100)}{range('Gradient', 20, 100)}</Fields>
+        <Fields>{color('Accent')}{color('TextColor')}{color('ControlColor')}</Fields>
+        <Typography variant='h6'>{t('Shading')}</Typography>
+        <ShadingFields value={style} change={patch => set(patch.Shade ? { ...patch, Profile: 'Custom' } : patch)} />
+        <VideoFields style={style} change={VideoFrame => set({ VideoFrame })} changeMobile={MobileVideoFrame => set({ MobileVideoFrame })} />
         <Typography variant='h6'>{t('Layout')}</Typography>
         <Fields>
             {devices.map((d, i) => range(`${d}Height`, [ 25, 30, 35, 30 ][i], d === 'Mobile' ? 90 : 85, t(d) + ' · ' + t('Height')))}

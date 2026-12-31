@@ -4,7 +4,7 @@ import screenfull from 'screenfull';
 
 import { useApi } from 'hooks/useApi';
 import { background, findTitle, picture, thumbnail, type Library } from './api';
-import { time, type Device } from './logic';
+import { gradients, time, videoFrame, type Device } from './logic';
 import type { SliderConfiguration } from './model';
 import SlideDetails, { icon } from './SlideDetails';
 import Trailer from './Trailer';
@@ -32,9 +32,6 @@ function sliderStyle(style: SliderConfiguration['Style'], device: Device, previe
         '--dfx-accent': accent,
         '--dfx-color': style.TextColor,
         '--dfx-highlight': style.Profile === 'Theme' ? accent : style.Highlight,
-        '--dfx-shade': style.Shade,
-        '--dfx-alpha': style.Darkness / 100,
-        '--dfx-gradient': style.Gradient + '%',
         '--dfx-height': preview ? 'calc(var(--dfx-screen) * ' + height / 100 + ')' : height + 'vh',
         '--dfx-margin': style.Margin + '%',
         '--dfx-width': (tablet ? Math.max(style.Width, 44) : style.Width) + '%',
@@ -56,7 +53,7 @@ function Rail({ state, library, layout }: Readonly<NavigationProps>) {
     const { api } = useApi();
     const { slides, active, pick, next, previous, timed, stopped, toggleCarousel } = state;
     const { count, horizontal, cinematic } = layout;
-    if (!api || !layout.navigation || layout.videoOnly) return null;
+    if (!api || !layout.navigation) return null;
     const first = Math.max(0, Math.min(active - Math.floor((count - 1) / 2), slides.length - count));
     const arrows = !cinematic || slides.length > count;
     const sideways = horizontal || !count;
@@ -132,7 +129,7 @@ export default function Slider({ config, library, device, preview = false, pinne
         entry, key, root, video, playing, waiting, muted, failed, youtube, setFullscreen,
         onBlocked, end, onTime, blur, enter, leave, focus, fail, dialog, start
     } = state;
-    const { needsDialog, videoOnly, embed } = layout;
+    const { needsDialog, embed } = layout;
     const item = findTitle(library, entry);
     const play = useCallback(() => start(needsDialog), [ start, needsDialog ]);
     useEffect(() => {
@@ -149,7 +146,16 @@ export default function Slider({ config, library, device, preview = false, pinne
     }, [ playing, root ]);
     if (!item || !api) return null;
     const source = picture(api, item, entry.Background || background(item), 2048);
-    const css = { ...sliderStyle(style, device, preview), '--dfx-bottom': layout.railHeight + 'px' } as CSSProperties;
+    const shading = entry.Shading ?? style;
+    const { main, bottom } = gradients(shading, layout.mobile);
+    const frame = videoFrame(style, entry, device === 'Mobile');
+    const css = {
+        ...sliderStyle(style, device, preview),
+        '--dfx-bottom': layout.railHeight + 'px',
+        '--dfx-fit': frame.fit === 'Contain' ? 'contain' : 'cover',
+        '--dfx-zoom': frame.zoom,
+        '--dfx-position': frame.position
+    } as CSSProperties;
     const trailer = playing && (!youtube || dialog || embed) && <Trailer entry={entry} paused={waiting} muted={muted}
         video={video} onError={fail} onEnd={end} onBlocked={onBlocked} onTime={onTime} />;
     return (
@@ -159,14 +165,15 @@ export default function Slider({ config, library, device, preview = false, pinne
                 <div className={'dfx-scene dfx-transition-' + style.Transition} key={key}>
                     {source && <img className='dfx-media' alt='' src={source} style={{ objectPosition: entry.X + '% ' + entry.Y + '%' }} />}
                     {dialog ? <TrailerDialog close={onBlocked}>{trailer}</TrailerDialog> : trailer}
-                    <div className='dfx-shade' />
-                    {!videoOnly && <SlideDetails item={item} entry={entry} preview={preview} style={style} stop={onBlocked}
-                        playTrailer={state.canPlay && (!playing || (needsDialog && !dialog)) ? play : undefined} />}
+                    <div className='dfx-shade' style={{ backgroundImage: main, opacity: shading.Darkness / 100 }} />
+                    <div className='dfx-shade' style={{ backgroundImage: bottom }} />
+                    <SlideDetails item={item} entry={entry} preview={preview} style={style} stop={onBlocked}
+                        playTrailer={state.canPlay && (!playing || needsDialog) ? play : undefined} />
                 </div>
                 {style.Controls && playing && !youtube && <VideoControls state={state} style={style} />}
             </div>
             <Rail state={state} library={library} layout={layout} />
-            {state.timed && style.ShowCarouselProgress && !videoOnly && <div key={key} className='dfx-progress' aria-hidden='true'>
+            {state.timed && style.ShowCarouselProgress && <div key={key} className='dfx-progress' aria-hidden='true'>
                 <div style={{ transform: 'scaleX(' + state.progress + ')' }} />
             </div>}
             {preview && !embed && (failed || (!!state.duration && state.duration <= entry.StartSeconds))

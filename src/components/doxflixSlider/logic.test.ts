@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { autoplay, clipBounds, interval, ordered, time, validClip, validEntry, videoLayout, youtubeId } from './logic';
-import { defaultConfiguration, defaultEntry } from './model';
+import { autoplay, clipBounds, gradients, interval, ordered, time, validClip, validEntry, videoFrame, videoLayout, youtubeId } from './logic';
+import { defaultConfiguration, defaultEntry, defaultStyle } from './model';
 
 describe('Doxflix slider', () => {
     it('only accepts YouTube identifiers and supported URLs', () => {
@@ -35,6 +35,30 @@ describe('Doxflix slider', () => {
         expect(videoLayout(defaultConfiguration, { ...entry, Media: 'Local' })).toBe('Full');
         expect(videoLayout({ ...defaultConfiguration, VideoLayout: 'Full' }, entry)).toBe('Full');
         expect(videoLayout(defaultConfiguration, { ...entry, VideoLayout: 'Full' })).toBe('Full');
+    });
+
+    it('resolves mobile, slide and global focus without changing the still image', () => {
+        const mobile = { ...defaultStyle.VideoFrame, Zoom: 140, X: 24 };
+        const style = { ...defaultStyle, MobileVideoFrame: mobile };
+        const slide = { ...defaultEntry, X: 35, Y: 66 };
+        expect(videoFrame(style, slide, false)).toEqual({ fit: 'Cover', zoom: 1, position: '35% 66%' });
+        expect(videoFrame(style, slide, true)).toEqual({ fit: 'Cover', zoom: 1.4, position: '24% 66%' });
+        const custom = { ...slide, VideoFrame: { ...mobile, Zoom: 250, Y: 20 } };
+        expect(videoFrame(style, custom, true)).toEqual({ fit: 'Cover', zoom: 2.5, position: '24% 20%' });
+        const entry = { ...custom, MobileVideoFrame: { ...mobile, Fit: 'Contain' as const } };
+        expect(videoFrame(style, entry, true)).toEqual({ fit: 'Contain', zoom: 1, position: '24% 66%' });
+        expect(videoFrame(style, entry, false).zoom).toBe(2.5);
+    });
+
+    it('keeps the bottom shadow independent of the main gradient', () => {
+        const shading = { ...defaultStyle, Solid: 20, Gradient: 65 };
+        expect(gradients(shading, false).main).toContain('to right, #000000 13%, transparent 65%');
+        expect(gradients(shading, true).main).toContain('to top');
+        expect(gradients({ ...shading, GradientSide: 'Right' }, true).main).toContain('to left');
+        expect(gradients({ ...shading, BottomShadow: false }, false).bottom).toBe('none');
+        const result = gradients({ ...shading, ShowGradient: false }, false);
+        expect(result.main).toBe('none');
+        expect(result.bottom).toContain('0.76');
     });
 
     it('requires explicit autoplay in manual mode and respects reduced motion', () => {

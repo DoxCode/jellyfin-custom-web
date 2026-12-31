@@ -121,7 +121,6 @@
     }
 
     .dfx-transition-Fade { animation: dfx-fade var(--dfx-duration) ease-out; }
-    .dfx-transition-Slide { animation: dfx-slide var(--dfx-duration) ease-out; }
 
     .dfx-media,
     .dfx-shade {
@@ -133,11 +132,19 @@
         pointer-events: none;
     }
 
-    .dfx-shade {
-        opacity: var(--dfx-alpha);
-        background:
-            linear-gradient(to right, var(--dfx-shade), transparent var(--dfx-gradient), transparent 80%, rgba(0, 0, 0, 0.65)),
-            linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent 32%);
+    .dfx-native {
+        overflow: hidden;
+        background: black;
+
+        video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: var(--dfx-fit);
+            object-position: var(--dfx-position);
+            transform-origin: var(--dfx-position);
+            transform: scale(var(--dfx-zoom));
+        }
     }
 
     .dfx-copy {
@@ -156,6 +163,9 @@
         &[style*="center"] { align-items: center; }
         &[style*="right"] { align-items: flex-end; }
     }
+
+    .dfx-transition-Slide .dfx-copy { animation: dfx-slide var(--dfx-duration) ease-out; }
+    .dfx-transition-Slide .dfx-media { animation: dfx-fade var(--dfx-duration) ease-out; }
 
     .dfx-badges,
     .dfx-actions {
@@ -234,14 +244,13 @@
 
     .dfx-actions {
         flex-shrink: 0;
-        flex-wrap: wrap;
-        max-height: 100%;
-        overflow-y: auto;
-        scrollbar-width: thin;
+        min-width: 0;
+        overflow: visible;
         margin-top: 5px;
     }
 
     .dfx-action {
+        min-width: 0;
         padding: 0.66em 1.35em;
         font-size: var(--dfx-button);
         font-weight: 700;
@@ -249,6 +258,23 @@
         background: rgba(0, 0, 0, 0.5);
     }
 
+    .dfx-label {
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .dfx-three {
+        flex-wrap: wrap;
+
+        .dfx-action {
+            max-width: 100%;
+            padding: 0.5em 0.8em;
+        }
+    }
+
+    .dfx-actions:empty { display: none; }
     .dfx-primary { background: var(--dfx-accent); }
 
     .dfx-action:focus::before,
@@ -479,7 +505,6 @@
     }
 
     &.dfx-narrow {
-        .dfx-shade { background: linear-gradient(to top, var(--dfx-shade) 10%, transparent 100%); }
         .dfx-title { font-size: 1.75em; }
         .dfx-copy { width: 100%; }
 
@@ -517,7 +542,7 @@
     &.dfx-inset,
     &.dfx-stacked {
         .dfx-youtube,
-        .dfx-scene > video.dfx-media {
+        .dfx-scene > .dfx-native {
             position: relative;
             inset: auto;
             z-index: 1;
@@ -564,16 +589,23 @@
 
         .dfx-actions {
             margin-top: 0;
-            max-height: 80px;
+            max-width: 78%;
         }
+
+        .dfx-action { padding-block: 0.4em; }
 
         .dfx-copy .dfx-logo {
             width: 20%;
             height: 44px;
         }
 
-        .dfx-description,
-        .dfx-badges { display: none; }
+        .dfx-description {
+            --dfx-description-limit: 60px;
+            max-width: 32%;
+            flex: 1;
+        }
+
+        .dfx-badges { max-width: 16%; }
     }
 
     &.dfx-compact {
@@ -591,22 +623,33 @@
             font-size: 1.25em;
         }
         .dfx-copy .dfx-logo { height: 28px; }
-        .dfx-actions { margin-top: 0; }
+
+        .dfx-actions {
+            margin-top: 0;
+            flex-wrap: nowrap;
+        }
+
         .dfx-action { padding: 0.4em; }
         .dfx-action .material-icons { display: none; }
         .dfx-stage { padding-block: 4px; }
         &.dfx-bottom .dfx-rail { padding-block: 4px; }
     }
 
-    &.dfx-videoOnly {
-        padding: 0;
-        clip-path: none;
+    .dfx-three .dfx-action:not(:last-child) { max-width: calc(50% - 6px); }
 
-        .dfx-stage { padding: 0; }
+    &.dfx-stacked.dfx-narrow {
+        .dfx-description,
+        .dfx-badges { display: none; }
+        .dfx-action .material-icons { display: none; }
+    }
 
-        .dfx-youtube {
-            width: 100%;
-            height: 100%;
+    &.dfx-inset,
+    &.dfx-stacked,
+    &.dfx-expanded {
+        .dfx-native video {
+            object-fit: contain;
+            object-position: center;
+            transform: none;
         }
     }
 
@@ -626,8 +669,10 @@
         &::before,
         .dfx-scene > img.dfx-media { display: none; }
 
-        .dfx-scene > video.dfx-media {
-            object-fit: contain;
+        .dfx-scene > .dfx-native {
+            inset: 0;
+            width: 100%;
+            height: 100%;
             clip-path: none;
         }
         .dfx-controls { margin: 0 3% 12px; }
@@ -637,6 +682,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .dfx-slider .dfx-scene { animation: none; }
+    .dfx-slider .dfx-scene,
+    .dfx-slider .dfx-transition-Slide .dfx-copy,
+    .dfx-slider .dfx-transition-Slide .dfx-media { animation: none; }
     .dfx-slider .dfx-progress div { transition: none; }
 }

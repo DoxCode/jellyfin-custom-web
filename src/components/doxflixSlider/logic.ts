@@ -1,4 +1,4 @@
-import type { SliderConfiguration, SliderEntry } from './model';
+import type { Shading, SliderConfiguration, SliderEntry, SliderStyle } from './model';
 
 export type Device = 'Desktop' | 'Tablet' | 'Mobile' | 'Tv';
 
@@ -25,6 +25,28 @@ export function videoLayout(config: SliderConfiguration, entry: SliderEntry) {
     const layout = entry.VideoLayout === 'Inherit' ? config.VideoLayout : entry.VideoLayout;
     if (layout !== 'Auto') return layout;
     return entry.Media === 'YouTube' ? 'Inset' : 'Full';
+}
+
+export function videoFrame(style: SliderStyle, entry: SliderEntry, mobile: boolean) {
+    const frame = (mobile ? entry.MobileVideoFrame : null) ?? entry.VideoFrame
+        ?? (mobile ? style.MobileVideoFrame : null) ?? style.VideoFrame;
+    return {
+        fit: frame.Fit,
+        zoom: frame.Fit === 'Contain' ? 1 : frame.Zoom / 100,
+        position: (frame.X ?? entry.X) + '% ' + (frame.Y ?? entry.Y) + '%'
+    };
+}
+
+export function gradients(shading: Shading, mobile: boolean) {
+    const { GradientSide, Gradient, Solid, BottomExtent } = shading;
+    const automatic = mobile ? 'Bottom' : 'Left';
+    const side = GradientSide === 'Auto' ? automatic : GradientSide;
+    const direction = { Left: 'right', Right: 'left', Bottom: 'top' }[side];
+    const main = shading.ShowGradient && shading.Darkness ?
+        `linear-gradient(to ${direction}, ${shading.Shade} ${Solid * Gradient / 100}%, transparent ${Gradient}%)` : 'none';
+    const bottom = shading.BottomShadow && BottomExtent && shading.BottomDarkness ?
+        `linear-gradient(to top, rgba(0,0,0,${shading.BottomDarkness / 100}), transparent ${BottomExtent}%)` : 'none';
+    return { main, bottom };
 }
 
 export function autoplay(config: SliderConfiguration, entry: SliderEntry, reducedMotion: boolean) {

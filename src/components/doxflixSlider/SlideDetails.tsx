@@ -70,24 +70,27 @@ export default function SlideDetails({ item, entry, style, preview, stop, playTr
                 <img className='dfx-logo' src={logo} alt={item.Name || ''} style={{ maxWidth: style.LogoWidth, maxHeight: style.LogoHeight }} onError={hideLogo} /> :
                 <div className='dfx-title'>{item.Name}</div>}
             {entry.DescriptionMode !== 'Hidden' && description && (
-                <div className='dfx-description' style={{ fontSize: style.FontSize, WebkitLineClamp: style.Lines, maxHeight: (style.Lines * 1.35) + 'em' }}>
+                <div className='dfx-description' style={{
+                    fontSize: style.FontSize, WebkitLineClamp: style.Lines,
+                    maxHeight: `min(var(--dfx-description-limit, 100vh), ${style.Lines * 1.35}em)`
+                }}>
                     {description}
                 </div>
             )}
-            <div className='dfx-actions'>
+            <div className={entry.ShowPlay && entry.ShowInfo && playTrailer ? 'dfx-actions dfx-three' : 'dfx-actions'}>
                 {entry.ShowPlay && <button type='button' className={'dfx-action dfx-primary dfx-shape dfx-' + style.ButtonShape}
                     style={{ color: style.ButtonText, borderWidth: style.ButtonBorder }}
                     disabled={!target && !preview} title={!target && !preview ? t('NoEpisodes') : undefined}
                     onClick={play}>
-                    {style.Icons && icon('play_arrow')}{entry.PlayLabel || t('Play')}
+                    {style.Icons && icon('play_arrow')}<span className='dfx-label'>{entry.PlayLabel || t('Play')}</span>
                 </button>}
                 {playTrailer && <button type='button' className={'dfx-action dfx-shape dfx-' + style.ButtonShape}
                     style={{ borderWidth: style.ButtonBorder }} onClick={playTrailer}>
-                    {style.Icons && icon('play_arrow')}{t('PlayTrailer')}
+                    {style.Icons && icon('play_arrow')}<span className='dfx-label'>{t('PlayTrailer')}</span>
                 </button>}
                 {entry.ShowInfo && <button type='button' className={'dfx-action dfx-shape dfx-' + style.ButtonShape}
                     style={{ borderWidth: style.ButtonBorder }} onClick={info}>
-                    {style.Icons && icon('info_outline')}{entry.InfoLabel || t('Info')}
+                    {style.Icons && icon('info_outline')}<span className='dfx-label'>{entry.InfoLabel || t('Info')}</span>
                 </button>}
             </div>
             {message && <small role='status'>{message}</small>}

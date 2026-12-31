@@ -66,9 +66,48 @@ it('offers manual trailer playback independently of title playback', () => {
     expect(host.querySelector('video')).toBeTruthy();
 });
 
-it('prioritizes the YouTube player when space is limited', () => {
-    expect(youtubePlacement(900, 440, 340, false)).toBe('inline');
-    expect(youtubePlacement(900, 300, 240, true)).toBe('inline');
-    expect(youtubePlacement(400, 300, 240, false)).toBe('alone');
-    expect(youtubePlacement(400, 190, 130, true)).toBe('dialog');
+it('waits for a click in a short YouTube slide and keeps both actions and navigation', () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400);
+    const height = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(240);
+    const youtube = { ...trailer, Media: 'YouTube' as const, Trailer: 'abc_DEF-123', VideoLayout: 'Full' as const };
+    try {
+        act(() => root.render(<Slider config={{ ...config, Entries: [ youtube, image ] }} device='Mobile' library={library} />));
+        const actions = () => Array.from(host.querySelectorAll('.dfx-label')).map(node => node.textContent);
+        expect(actions()).toEqual([ 'Play', 'PlayTrailer', 'Info' ]);
+        expect(host.querySelector('.dfx-rail')).toBeTruthy();
+        expect(document.querySelector('dialog')).toBeNull();
+        act(() => host.querySelectorAll<HTMLButtonElement>('.dfx-action')[1].click());
+        expect(document.querySelector('dialog video')).toBeTruthy();
+        act(() => document.querySelector<HTMLButtonElement>('dialog button')?.click());
+        expect(document.querySelector('dialog')).toBeNull();
+        expect(actions()).toEqual([ 'Play', 'PlayTrailer', 'Info' ]);
+    } finally {
+        width.mockRestore();
+        height.mockRestore();
+    }
+});
+
+it('preserves explicit title actions during autoplay', () => {
+    const youtube = { ...trailer, Media: 'YouTube' as const, Trailer: 'abc_DEF-123' };
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(900);
+    const height = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(320);
+    try {
+        for (const entry of [ youtube, trailer, { ...trailer, ShowInfo: false }, { ...youtube, ShowPlay: false } ]) {
+            act(() => root.render(<Slider config={{ ...config, Entries: [ entry, image ] }} device='Desktop' library={library} />));
+            expect(host.querySelector('video')).toBeTruthy();
+            expect(host.textContent?.includes('Play')).toBe(entry.ShowPlay);
+            expect(host.textContent?.includes('Info')).toBe(entry.ShowInfo);
+        }
+    } finally {
+        width.mockRestore();
+        height.mockRestore();
+    }
+});
+
+it('reserves the details and buttons before embedding YouTube', () => {
+    expect(youtubePlacement(200, 264, false)).toBe('inline');
+    expect(youtubePlacement(400, 200, true)).toBe('inline');
+    expect(youtubePlacement(400, 263, false)).toBe('dialog');
+    expect(youtubePlacement(400, 190, true)).toBe('dialog');
+    expect(youtubePlacement(390, 350, true)).toBe('dialog');
 });

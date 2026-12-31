@@ -6,11 +6,12 @@ import { videoLayout, type Device } from './logic';
 import type { SliderConfiguration } from './model';
 import type { SlideState } from './useSlides';
 
-export function youtubePlacement(width: number, height: number, stage: number, sideBySide: boolean) {
-    // Never crop an iframe or draw over the player controls.
-    if (width < 200 || height < 200) return 'dialog';
-    const minimum = sideBySide ? 224 : 310;
-    return stage < minimum ? 'alone' : 'inline';
+export function youtubePlacement(width: number, height: number, sideBySide: boolean) {
+    // The scene already excludes margins and navigation. Reserve the details column
+    // (46% plus a 3% gap) or a compact row (60px plus a 4px gap).
+    const playerWidth = sideBySide ? width * 0.51 : width;
+    const playerHeight = sideBySide ? height : height - 64;
+    return playerWidth >= 200 && playerHeight >= 200 ? 'inline' : 'dialog';
 }
 
 function railSize(width: number, height: number, horizontal: boolean, cinematic: boolean) {
@@ -25,16 +26,21 @@ function railSize(width: number, height: number, horizontal: boolean, cinematic:
 
 export default function useSliderLayout(config: SliderConfiguration, state: SlideState, device: Device) {
     const { root, entry, playing, youtube, fullscreen, dialog, slides } = state;
-    const [ size, setSize ] = useState({ width: 0, height: 0 });
+    const [ size, setSize ] = useState({ width: 0, height: 0, sceneWidth: 0, sceneHeight: 0 });
     useLayoutEffect(() => {
         const node = root.current;
-        if (!node) return;
-        const measure = () => setSize({ width: node.clientWidth, height: node.clientHeight });
+        const scene = node?.querySelector<HTMLElement>('.dfx-scene');
+        if (!node || !scene) return;
+        const measure = () => setSize({
+            width: node.clientWidth, height: node.clientHeight,
+            sceneWidth: scene.clientWidth, sceneHeight: scene.clientHeight
+        });
         const observer = new ResizeObserver(measure);
         observer.observe(node);
+        observer.observe(scene);
         measure();
         return () => observer.disconnect();
-    }, [ root ]);
+    }, [ root, state.key ]);
 
     const { width, height } = size;
     const style = config.Style;
@@ -48,11 +54,10 @@ export default function useSliderLayout(config: SliderConfiguration, state: Slid
     const count = thumbs ? Math.min(slides.length, style.Thumbnails, limit) : 0;
     const inset = videoLayout(config, entry) === 'Inset' && !fullscreen;
     const sideBySide = inset && !mobile;
-    const placement = youtubePlacement(width, height, stage, sideBySide);
+    const placement = youtubePlacement(size.sceneWidth, size.sceneHeight, sideBySide);
     const needsDialog = youtube && !!width && placement === 'dialog';
-    const embed = youtube && playing && !needsDialog && !dialog;
-    const videoOnly = embed && placement === 'alone';
-    const split = playing && !videoOnly && !needsDialog && (embed || inset);
+    const embed = youtube && playing && !!width && !needsDialog && !dialog;
+    const split = youtube ? embed : playing && inset;
     const classes = classNames('dfx-slider', 'dfx-' + device, 'dfx-' + style.Layout, 'dfx-side-' + style.Side, {
         'dfx-bottom': !!railHeight,
         'dfx-side': !railHeight,
@@ -63,8 +68,7 @@ export default function useSliderLayout(config: SliderConfiguration, state: Slid
         'dfx-narrow': mobile,
         'dfx-stacked': split && !sideBySide,
         'dfx-inset': split && sideBySide,
-        'dfx-videoOnly': videoOnly,
         'dfx-expanded': fullscreen
     });
-    return { classes, cinematic, horizontal, count, railHeight, needsDialog, videoOnly, navigation, embed };
+    return { classes, cinematic, horizontal, count, railHeight, needsDialog, navigation, embed, mobile };
 }

@@ -26,7 +26,12 @@ function withDefaults(config: SliderConfiguration): SliderConfiguration {
     return {
         ...defaultConfiguration,
         ...config,
-        Style: { ...defaultStyle, ...config.Style },
+        Style: {
+            ...defaultStyle,
+            ...config.Style,
+            Solid: config.Style?.Solid ?? 0,
+            BottomDarkness: config.Style?.BottomDarkness ?? Math.round((config.Style?.Darkness ?? defaultStyle.Darkness) * 0.8)
+        },
         Entries: config.Entries.map(entry => ({ ...defaultEntry, ...entry }))
     };
 }

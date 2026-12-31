@@ -214,7 +214,7 @@ export const Component = () => {
                                 }}>{t('Duplicate')}</Button>
                                 <Button color='error' onClick={remove}>{t('Remove')}</Button>
                             </Stack>
-                            {item && <EntryEditor key={current.ItemId} item={item} entry={current} update={edit} file={file} />}
+                            {item && <EntryEditor key={current.ItemId} item={item} entry={current} style={config.Style} update={edit} file={file} />}
                         </Paper>}
                     </Box>}
                     {tab === 1 && <Appearance config={config} update={update} />}
